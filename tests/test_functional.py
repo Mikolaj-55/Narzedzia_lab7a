@@ -1,5 +1,6 @@
 from src.models import Bill, Parameters, TenantBlacklistEntry, TenantSettlement, ApartmentSettlement, Transfer
 from src.manager import Manager
+import pytest
 
 
 def test_settlement_due_between_tanants_and_apartment():
@@ -21,6 +22,9 @@ def test_debtors_calculation():
 
     debtors = manager.get_debtors('apart-polanka', 2025, 2)
     assert len(debtors) == 3
+
+    with pytest.raises(ValueError):
+        manager.get_debtors('apart-polanka', 2025, 13)
 
 
 def test_tax_calculation():
@@ -85,6 +89,10 @@ def test_apartment_has_any_bills():
 
     has_bills = manager.has_any_bills('apart-polanka', 2025, 3)
     assert has_bills == False
+
+    with pytest.raises(ValueError):
+        manager.has_any_bills('apart-polanka', 2025, 13)
+        manager.has_any_bills('nazwa-nie-istnieje', 2025, 13)
 
 def test_min_max_transfer_amount():
     manager = Manager(Parameters())
