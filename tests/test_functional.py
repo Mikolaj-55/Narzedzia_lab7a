@@ -92,7 +92,8 @@ def test_apartment_has_any_bills():
 
     with pytest.raises(ValueError):
         manager.has_any_bills('apart-polanka', 2025, 13)
-        manager.has_any_bills('nazwa-nie-istnieje', 2025, 13)
+    with pytest.raises(ValueError):
+        manager.has_any_bills('nazwa-nie-istnieje', 2025, 1)
 
 def test_min_max_transfer_amount():
     manager = Manager(Parameters())
@@ -153,3 +154,13 @@ def test_transfer_valid_with_tenant_agreement():
     is_valid = manager.check_transfers_tenant()
     assert is_valid == False
 
+
+def test_generate_apartment_events_report():
+    manager = Manager(Parameters())
+    manager.load_additional_data()
+
+    events_report = manager.generate_apartment_events_report('apart-polanka', only_unsolved=False)
+    assert len(events_report) == 3
+
+    with pytest.raises(ValueError):
+        manager.generate_apartment_events_report('nazwa-nie-istnieje', only_unsolved=False)

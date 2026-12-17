@@ -1,11 +1,11 @@
 from datetime import datetime
-
+from typing import List
 from src.models import Apartment, Bill, Parameters, Tenant, ApartmentEvent, TenantBlacklistEntry, TenantSettlement, Transfer, ApartmentSettlement
-from typing import List, Tuple
+
 
 class Manager:
     def __init__(self, parameters: Parameters):
-        self.parameters = parameters 
+        self.parameters = parameters
 
         self.apartments = {}
         self.tenants = {}
@@ -13,7 +13,7 @@ class Manager:
         self.bills = []
         self.tenants_blacklist = []
         self.apartment_events = []
-       
+
         self.load_data()
 
     def load_data(self):
@@ -22,7 +22,7 @@ class Manager:
         self.transfers = Transfer.from_json_file(self.parameters.transfers_json_path)
         self.bills = Bill.from_json_file(self.parameters.bills_json_path)
         self.tenants_blacklist = TenantBlacklistEntry.from_json_file(self.parameters.tenants_blacklist_json_path)
-        
+
     def load_additional_data(self):
         self.apartment_events = ApartmentEvent.from_json_file(self.parameters.apartment_events_json_path)
 
@@ -111,7 +111,7 @@ class Manager:
     def check_deposits(self) -> float:
         total_deposits = 0.0
         total_due = 0.0
-        for tenant_key, tenant in self.tenants.items():
+        for tenant in self.tenants.values():
             total_deposits += sum([transfer.amount_pln for transfer in self.transfers if self.tenants[transfer.tenant].name == tenant.name and transfer.type == 'deposit'])
             total_due += tenant.deposit_pln
         
@@ -128,13 +128,13 @@ class Manager:
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
         return any([bill for bill in self.bills if bill.apartment == apartment_key and bill.settlement_year == year and bill.settlement_month == month])
-    
+
     def check_transfers_amount_range(self) -> bool:
         for transfer in self.transfers:
             if transfer.amount_pln > self.parameters.max_transfer_pln or transfer.amount_pln < -self.parameters.max_refund_pln:
                 return False
         return True
-    
+
     def check_tenant_blacklist(self, tenant_name: str) -> bool:
         return any([entry for entry in self.tenants_blacklist if entry.tenant == tenant_name])
     
@@ -149,5 +149,5 @@ class Manager:
                 agreement_to = datetime.strptime(agreement_to, "%Y-%m-%d").date()
                 if (transfer.settlement_year < agreement_from.year) or (transfer.settlement_year > agreement_to.year):
                     return False
-                
+
         return True
